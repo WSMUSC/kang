@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0b3d2e">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Kang — นับชิปไพ่แคง</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-chip" aria-hidden="true">฿</div>
+          <div>
+            <div class="brand-title-row">
+              <h1 class="brand-title" data-i18n="appTitle">ไพ่แคง</h1>
+              <span id="syncBadge" class="sync-badge local" title="Sync status">Local</span>
+            </div>
+            <p class="brand-sub" id="sessionLabel"></p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button id="btnPlayers" class="icon-pill" type="button" title="เลือกผู้เล่น">
+            <span class="pill-icon">👥</span>
+            <span data-i18n="playersBtn">คนเล่น</span>
+            <span class="pill-count" id="activePlayerCount">0</span>
+          </button>
+          <button id="btnLang" class="lang-toggle" type="button" aria-label="Switch Language">
+            TH / EN
+          </button>
+        </div>
+      </div>
+
+      <!-- Summary Strip -->
+      <div class="summary-strip">
+        <div class="summary-card">
+          <span class="summary-label" data-i18n="cashPot">เงินกองกลาง</span>
+          <strong class="summary-value gold" id="sumCashPot">฿0</strong>
+        </div>
+        <div class="summary-card">
+          <span class="summary-label" data-i18n="chipsOnTable">ชิปบนโต๊ะ</span>
+          <strong class="summary-value" id="sumChipsOnTable">฿0</strong>
+        </div>
+        <div class="summary-card">
+          <span class="summary-label" data-i18n="totalDebt">ยอดยืมค้าง</span>
+          <strong class="summary-value warn" id="sumTotalDebt">฿0</strong>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Views -->
+    <main class="app-main">
+      <!-- VIEW 1: TABLE (ACTIVE GAME) -->
+      <section id="view-table" class="view active" aria-label="Table">
+        <!-- Who's Playing Quick Picker -->
+        <div class="who-playing-card" id="whoPlayingCard">
+          <div class="who-playing-head">
+            <button id="btnToggleWhoPlaying" class="who-playing-toggle" type="button" aria-expanded="true">
+              <span class="who-playing-title">
+                <span>👥</span>
+                <span data-i18n="whosPlaying">ใครเล่นวงนี้บ้าง?</span>
+                <span class="who-playing-count" id="whoPlayingCount"></span>
+              </span>
+              <span class="who-chevron" id="whoChevron">▾</span>
+            </button>
+            <div class="who-quick-btns">
+              <button id="btnInlineAll" class="link-btn" type="button" data-i18n="selectAll">ทั้งหมด</button>
+              <button id="btnInlineClear" class="link-btn" type="button" data-i18n="deselectAll">ล้าง</button>
+            </div>
+          </div>
+          <div class="who-playing-body" id="whoPlayingBody">
+            <div id="inlinePlayerPicker" class="inline-player-picker"></div>
+          </div>
+        </div>
+
+        <div class="section-bar">
+          <h2 class="section-title" data-i18n="playersAtTable">ผู้เล่นในวง</h2>
+          <div class="section-actions">
+            <button id="btnQuickStart" class="btn-ghost btn-sm" type="button" data-i18n="quickBuyIn">แจกชิปเริ่มวง</button>
+            <button id="btnNewGame" class="btn-ghost btn-sm danger-text" type="button" data-i18n="resetGame">เริ่มวงใหม่</button>
+          </div>
+        </div>
+
+        <div id="playerGrid" class="player-grid"></div>
+
+        <div id="emptyTableState" class="empty-state hidden">
+          <div class="empty-icon">🃏</div>
+          <p data-i18n="noActivePlayers">ยังไม่มีผู้เล่นในวง กดปุ่มเลือกผู้เล่นด้านบนเพื่อเริ่มเกม</p>
+          <button id="btnEmptySelectPlayers" class="btn-primary" type="button" data-i18n="selectPlayers">เลือกผู้เล่น</button>
+        </div>
+      </section>
+
+      <!-- VIEW 2: LOG (TRANSACTIONS) -->
+      <section id="view-log" class="view" aria-label="Log">
+        <div class="section-bar">
+          <h2 class="section-title" data-i18n="transactionLog">รายการเคลื่อนไหว</h2>
+          <select id="logFilterPlayer" class="filter-select" aria-label="Filter by player"></select>
+        </div>
+
+        <div id="logList" class="log-list"></div>
+
+        <div id="emptyLogState" class="empty-state hidden">
+          <div class="empty-icon">🧾</div>
+          <p data-i18n="noTransactions">ยังไม่มีรายการซื้อหรือยืมชิปในวงนี้</p>
+        </div>
+      </section>
+
+      <!-- VIEW 3: SETTLE (END OF GAME) -->
+      <section id="view-settle" class="view" aria-label="Settle">
+        <div class="section-bar">
+          <h2 class="section-title" data-i18n="countEndingChips">นับชิปตอนจบเกม</h2>
+          <button id="btnClearCounts" class="btn-ghost btn-sm" type="button" data-i18n="clearCounts">ล้างยอดนับ</button>
+        </div>
+
+        <!-- Balance Check Banner -->
+        <div id="balanceBanner" class="balance-banner"></div>
+
+        <!-- Ending Chip Inputs -->
+        <div id="settleInputs" class="settle-inputs"></div>
+
+        <!-- Settlement Mode Switcher -->
+        <div class="settlement-results" id="settlementResults">
+          <div class="segmented-control" role="tablist">
+            <button class="seg-btn active" data-settle-mode="bank" type="button" data-i18n="modeBank">🏦 เคลียร์กับกองกลาง</button>
+            <button class="seg-btn" data-settle-mode="p2p" type="button" data-i18n="modeP2P">🔁 โอนตรงน้อยสุด</button>
+          </div>
+
+          <div id="settleBankPanel" class="settle-panel"></div>
+          <div id="settleP2PPanel" class="settle-panel hidden"></div>
+
+          <!-- Net Profit/Loss Table -->
+          <div class="card pnl-card">
+            <h3 class="card-title" data-i18n="netProfitLoss">สรุปกำไร / ขาดทุนสุทธิ</h3>
+            <div id="pnlList" class="pnl-list"></div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="settle-footer-actions">
+            <button id="btnCopySummary" class="btn-secondary" type="button">
+              <span>📋</span> <span data-i18n="copySummary">คัดลอกสรุปส่ง LINE</span>
+            </button>
+            <button id="btnFinishGame" class="btn-primary" type="button">
+              <span>✅</span> <span data-i18n="saveAndFinish">บันทึกประวัติ &amp; จบวง</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: HISTORY & STATS -->
+      <section id="view-history" class="view" aria-label="History">
+        <div class="section-bar">
+          <h2 class="section-title" data-i18n="allTimeStats">สถิติรวมของบ้าน</h2>
+          <div class="section-actions">
+            <button id="btnExportData" class="btn-ghost btn-sm" type="button" data-i18n="exportBackup">สำรองข้อมูล</button>
+          </div>
+        </div>
+
+        <div id="leaderboardCard" class="card leaderboard-card">
+          <div id="leaderboardList" class="leaderboard-list"></div>
+        </div>
+
+        <div class="section-bar" style="margin-top: 20px;">
+          <h2 class="section-title" data-i18n="pastGames">ประวัติวงที่ผ่านมา</h2>
+        </div>
+
+        <div id="historyList" class="history-list"></div>
+        <div id="emptyHistoryState" class="empty-state hidden">
+          <div class="empty-icon">🏆</div>
+          <p data-i18n="noHistory">ยังไม่มีประวัติวงที่บันทึกไว้</p>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav" aria-label="Main navigation">
+      <button class="nav-item active" data-view="table" type="button">
+        <span class="nav-icon">🃏</span>
+        <span class="nav-label" data-i18n="navTable">วงไพ่</span>
+      </button>
+      <button class="nav-item" data-view="log" type="button">
+        <span class="nav-icon">🧾</span>
+        <span class="nav-label" data-i18n="navLog">ประวัติ</span>
+        <span class="nav-badge hidden" id="logBadge">0</span>
+      </button>
+      <button class="nav-item" data-view="settle" type="button">
+        <span class="nav-icon">💰</span>
+        <span class="nav-label" data-i18n="navSettle">เคลียร์เงิน</span>
+      </button>
+      <button class="nav-item" data-view="history" type="button">
+        <span class="nav-icon">🏆</span>
+        <span class="nav-label" data-i18n="navHistory">สถิติ</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- MODAL 1: TRANSACTION SHEET -->
+  <div id="txModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="txModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div class="modal-player-head">
+          <div id="txAvatar" class="avatar"></div>
+          <div>
+            <h3 id="txModalTitle" class="modal-title"></h3>
+            <p id="txPlayerSummary" class="modal-sub"></p>
+          </div>
+        </div>
+        <button class="modal-close" data-close-modal="txModal" type="button" aria-label="Close">✕</button>
+      </div>
+
+      <div class="tx-type-grid" role="radiogroup">
+        <button class="tx-type-btn active" data-tx-type="buy" type="button">
+          <span class="tx-type-icon">💵</span>
+          <span class="tx-type-label" data-i18n="actionBuy">ซื้อชิป</span>
+          <span class="tx-type-hint" data-i18n="hintBuy">จ่ายเงินสด</span>
+        </button>
+        <button class="tx-type-btn" data-tx-type="borrow" type="button">
+          <span class="tx-type-icon">🤝</span>
+          <span class="tx-type-label" data-i18n="actionBorrow">ยืมชิป</span>
+          <span class="tx-type-hint" data-i18n="hintBorrow">ลงบัญชีไว้</span>
+        </button>
+        <button class="tx-type-btn" data-tx-type="return" type="button">
+          <span class="tx-type-icon">↩️</span>
+          <span class="tx-type-label" data-i18n="actionReturn">คืนชิป</span>
+          <span class="tx-type-hint" data-i18n="hintReturn">หักยอดยืม</span>
+        </button>
+        <button class="tx-type-btn" data-tx-type="cashout" type="button">
+          <span class="tx-type-icon">💸</span>
+          <span class="tx-type-label" data-i18n="actionCashout">แลกเงินคืน</span>
+          <span class="tx-type-hint" data-i18n="hintCashout">รับเงินสดกลับ</span>
+        </button>
+      </div>
+
+      <div class="amount-box">
+        <span class="currency-prefix">฿</span>
+        <input id="txAmountInput" type="number" inputmode="numeric" min="1" step="1" placeholder="0" aria-label="Amount">
+        <button id="btnClearAmount" class="clear-amount-btn" type="button" aria-label="Clear">⌫</button>
+      </div>
+
+      <div class="quick-chips">
+        <button class="chip-btn" data-add-amount="20" type="button">+20</button>
+        <button class="chip-btn" data-add-amount="50" type="button">+50</button>
+        <button class="chip-btn" data-add-amount="100" type="button">+100</button>
+        <button class="chip-btn" data-add-amount="200" type="button">+200</button>
+        <button class="chip-btn" data-add-amount="500" type="button">+500</button>
+        <button class="chip-btn" data-add-amount="1000" type="button">+1,000</button>
+      </div>
+
+      <div id="txQuickDebtWrap" class="quick-debt-wrap hidden">
+        <button id="btnPayFullDebt" class="btn-outline-sm" type="button"></button>
+      </div>
+
+      <input id="txNoteInput" class="note-input" type="text" maxlength="60" data-i18n-placeholder="notePlaceholder" placeholder="โน้ตสั้นๆ (ไม่บังคับ)">
+
+      <button id="btnConfirmTx" class="btn-primary btn-full" type="button" data-i18n="confirmTx">บันทึกรายการ</button>
+    </div>
+  </div>
+
+  <!-- MODAL 2: SELECT / MANAGE PLAYERS -->
+  <div id="playersModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="playersModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div>
+          <h3 id="playersModalTitle" class="modal-title" data-i18n="managePlayers">เลือกผู้เล่นในวง</h3>
+          <p class="modal-sub" data-i18n="managePlayersHint">แตะเพื่อเลือก/เอาออกจากวงนี้</p>
+        </div>
+        <button class="modal-close" data-close-modal="playersModal" type="button" aria-label="Close">✕</button>
+      </div>
+
+      <div class="select-all-row">
+        <button id="btnSelectAllPlayers" class="btn-ghost btn-sm" type="button" data-i18n="selectAll">เลือกทั้งหมด</button>
+        <button id="btnDeselectAllPlayers" class="btn-ghost btn-sm" type="button" data-i18n="deselectAll">ล้างที่เลือก</button>
+      </div>
+
+      <div id="rosterGrid" class="roster-grid"></div>
+
+      <form id="addPlayerForm" class="add-player-form">
+        <input id="newPlayerInput" type="text" maxlength="20" data-i18n-placeholder="addPlayerPlaceholder" placeholder="เพิ่มชื่อผู้เล่นใหม่...">
+        <button class="btn-secondary" type="submit" data-i18n="add">เพิ่ม</button>
+      </form>
+
+      <button class="btn-primary btn-full" data-close-modal="playersModal" type="button" data-i18n="done">เสร็จสิ้น</button>
+    </div>
+  </div>
+
+  <!-- MODAL 3: QUICK BUY-IN FOR ALL ACTIVE PLAYERS -->
+  <div id="quickStartModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="quickStartTitle">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div>
+          <h3 id="quickStartTitle" class="modal-title" data-i18n="quickBuyInTitle">แจกชิปเริ่มวงพร้อมกัน</h3>
+          <p class="modal-sub" data-i18n="quickBuyInSub">เลือกจำนวนชิปเริ่มต้น แล้วเลือกว่าแต่ละคนซื้อสดหรือยืม</p>
+        </div>
+        <button class="modal-close" data-close-modal="quickStartModal" type="button" aria-label="Close">✕</button>
+      </div>
+
+      <div class="quick-start-amount-row">
+        <label for="quickStartAmount" data-i18n="startingChips">จำนวนชิปคนละ</label>
+        <div class="quick-chips compact">
+          <button class="chip-btn qs-amt" data-qs-amount="100" type="button">฿100</button>
+          <button class="chip-btn qs-amt active" data-qs-amount="200" type="button">฿200</button>
+          <button class="chip-btn qs-amt" data-qs-amount="500" type="button">฿500</button>
+          <button class="chip-btn qs-amt" data-qs-amount="1000" type="button">฿1,000</button>
+        </div>
+        <div class="amount-box compact">
+          <span class="currency-prefix">฿</span>
+          <input id="quickStartAmount" type="number" inputmode="numeric" min="1" value="200">
+        </div>
+      </div>
+
+      <div id="quickStartList" class="quick-start-list"></div>
+
+      <button id="btnApplyQuickStart" class="btn-primary btn-full" type="button" data-i18n="applyQuickStart">แจกชิปเลย</button>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

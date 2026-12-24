@@ -1,0 +1,17 @@
+{
+  "name": "Kang — ตัวช่วยนับชิปไพ่แคง",
+  "short_name": "Kang",
+  "description": "Family Kang card game chip ledger, borrowing tracker, and end-of-game settlement calculator.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0b3d2e",
+  "theme_color": "#0b3d2e",
+  "icons": [
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
