@@ -46,8 +46,8 @@ import {
 
   const I18N = {
     th: {
-      appTitle: 'ไพ่แคง',
-      playersBtn: 'คนเล่น',
+      appTitle: 'แคง',
+      playersBtn: 'สมาชิก',
       whosPlaying: 'ใครเล่นวงนี้บ้าง?',
       addGuestShort: '+ เพิ่มคน',
       tapIconHint: 'แตะชื่อเพื่อเลือก · แตะไอคอนเพื่อเปลี่ยนรูป',
@@ -141,7 +141,7 @@ import {
       summaryPnL: '📊 กำไร / ขาดทุนสุทธิ:',
       toastExported: 'ดาวน์โหลดไฟล์สำรองข้อมูลแล้ว',
       noStatsYet: 'เล่นและบันทึกจบวงเพื่อดูสถิติรวมของทุกคน',
-      syncLive: '● ออนไลน์ร่วมกัน',
+      syncLive: '● ออนไลน์',
       syncConnecting: '● กำลังเชื่อมต่อ...',
       syncLocal: '● โหมดเครื่องนี้',
       syncError: '● ซิงก์ไม่ได้'
@@ -632,7 +632,7 @@ import {
     document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
       el.placeholder = t(el.dataset.i18nPlaceholder);
     });
-    document.getElementById('btnLang').textContent = state.lang === 'th' ? 'TH / EN' : 'EN / TH';
+    document.getElementById('btnLang').textContent = state.lang === 'th' ? 'EN' : 'TH';
     setSyncBadge(syncStatus);
   }
 
