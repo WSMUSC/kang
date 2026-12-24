@@ -697,20 +697,30 @@ button, input, select {
 }
 
 .settle-quick-row {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 5px;
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.settle-quick-row::-webkit-scrollbar {
+  display: none;
 }
 
 .mini-chip-btn {
   border: 1px solid var(--border);
   background: var(--surface-muted);
   color: var(--text);
-  border-radius: 8px;
-  padding: 5px 8px;
-  font-size: 0.74rem;
+  border-radius: 7px;
+  padding: 4px 4px;
+  font-size: 0.7rem;
   font-weight: 600;
   cursor: pointer;
+  flex: 1 1 0;
+  min-width: 0;
+  white-space: nowrap;
+  text-align: center;
 }
 
 .mini-chip-btn.minus {
