@@ -63,7 +63,10 @@ import {
       transactionLog: 'รายการเคลื่อนไหว',
       allPlayers: 'ทุกคน',
       noTransactions: 'ยังไม่มีรายการซื้อหรือยืมชิปในวงนี้',
-      countEndingChips: 'นับชิปตอนจบเกม',
+      countEndingChips: 'นับชิปที่ส่งคืนตอนจบเกม',
+      settleGuide: 'ใส่จำนวนชิปที่แต่ละคนเหลือและส่งคืนกองกลางตอนจบเกม (ถ้าออกก่อนแล้วคืนชิปไปแล้ว ให้ใส่ 0)',
+      chipsReturnedLabel: 'ชิปที่ส่งคืน',
+      enterReturnedPrompt: '👇 ใส่จำนวนชิปที่แต่ละคนส่งคืนด้านล่าง',
       clearCounts: 'ล้างยอดนับ',
       modeBank: '🏦 เคลียร์กับกองกลาง',
       modeP2P: '🔁 โอนตรงน้อยสุด',
@@ -164,7 +167,10 @@ import {
       transactionLog: 'Transaction Log',
       allPlayers: 'All Players',
       noTransactions: 'No buy-ins or borrows recorded in this game yet.',
-      countEndingChips: 'Count Ending Chips',
+      countEndingChips: 'Count Returned Chips',
+      settleGuide: 'Enter the chips each player has left and returns to the bank at the end of the game (leave 0 if already returned early).',
+      chipsReturnedLabel: 'Chips returned',
+      enterReturnedPrompt: '👇 Enter returned chips for each player below',
       clearCounts: 'Clear Counts',
       modeBank: '🏦 Settle with Bank',
       modeP2P: '🔁 Minimal Transfers',
@@ -785,6 +791,12 @@ import {
         <span>${t('balancedMsg')}</span>
         <span>${fmt(ledger.totalCountedChips)} / ${fmt(ledger.totalChipsOnTable)}</span>
       `;
+    } else if (ledger.totalCountedChips === 0 && ledger.totalChipsOnTable > 0) {
+      banner.className = 'balance-banner neutral';
+      banner.innerHTML = `
+        <span>${t('enterReturnedPrompt')}</span>
+        <span>${fmt(0)} / ${fmt(ledger.totalChipsOnTable)}</span>
+      `;
     } else {
       banner.className = 'balance-banner unbalanced';
       const label = ledger.discrepancy > 0
@@ -816,9 +828,12 @@ import {
                   <div class="settle-sub">${t('chipsHeld')} ${fmt(p.netChipsIssued)}${p.debt > 0 ? ` · ${t('statBorrowed')} ${fmt(p.debt)}` : ''}</div>
                 </div>
               </div>
-              <div class="settle-input-wrap">
-                <span>฿</span>
-                <input type="number" inputmode="numeric" min="0" placeholder="0" data-settle-input="${escapeHtml(name)}" value="${escapeHtml(val)}">
+              <div class="settle-input-col">
+                <span class="settle-input-label">${t('chipsReturnedLabel')}</span>
+                <div class="settle-input-wrap">
+                  <span>฿</span>
+                  <input type="number" inputmode="numeric" min="0" placeholder="0" data-settle-input="${escapeHtml(name)}" value="${escapeHtml(val)}">
+                </div>
               </div>
             </div>
             <div class="settle-quick-row">
