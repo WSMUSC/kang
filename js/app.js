@@ -289,7 +289,7 @@ import {
 
   let state = loadState();
   let currentView = 'table';
-  let currentSettleMode = 'bank';
+  let currentSettleMode = 'p2p';
   let logFilter = 'ALL';
   let activeTxPlayer = null;
   let activeTxType = 'buy';
@@ -1089,7 +1089,7 @@ import {
       return;
     }
     quickStartModes = {};
-    players.forEach(p => { quickStartModes[p] = 'buy'; });
+    players.forEach(p => { quickStartModes[p] = 'borrow'; });
     renderQuickStartList();
     document.getElementById('quickStartModal').classList.remove('hidden');
   }
@@ -1098,7 +1098,7 @@ import {
     const players = getSessionPlayers();
     const listEl = document.getElementById('quickStartList');
     listEl.innerHTML = players.map(name => {
-      const mode = quickStartModes[name] || 'buy';
+      const mode = quickStartModes[name] || 'borrow';
       return `
         <div class="qs-row">
           <div style="display:flex;align-items:center;gap:8px;min-width:0;">
@@ -1106,8 +1106,8 @@ import {
             <strong style="font-size:0.9rem;">${escapeHtml(name)}</strong>
           </div>
           <div class="qs-toggle-group">
-            <button class="qs-mode-btn ${mode === 'buy' ? 'active' : ''}" type="button" data-qs-player="${escapeHtml(name)}" data-mode="buy">${t('actionBuy')}</button>
             <button class="qs-mode-btn ${mode === 'borrow' ? 'active' : ''}" type="button" data-qs-player="${escapeHtml(name)}" data-mode="borrow">${t('actionBorrow')}</button>
+            <button class="qs-mode-btn ${mode === 'buy' ? 'active' : ''}" type="button" data-qs-player="${escapeHtml(name)}" data-mode="buy">${t('actionBuy')}</button>
             <button class="qs-mode-btn ${mode === 'skip' ? 'active' : ''}" type="button" data-qs-player="${escapeHtml(name)}" data-mode="skip">${t('modeSkip')}</button>
           </div>
         </div>
