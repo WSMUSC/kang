@@ -859,13 +859,14 @@ import {
               </div>
             </div>
             <div class="settle-quick-row">
+              <button class="mini-chip-btn" type="button" data-settle-add="${escapeHtml(name)}" data-delta="10">+10</button>
               <button class="mini-chip-btn" type="button" data-settle-add="${escapeHtml(name)}" data-delta="20">+20</button>
               <button class="mini-chip-btn" type="button" data-settle-add="${escapeHtml(name)}" data-delta="50">+50</button>
               <button class="mini-chip-btn" type="button" data-settle-add="${escapeHtml(name)}" data-delta="100">+100</button>
-              <button class="mini-chip-btn" type="button" data-settle-add="${escapeHtml(name)}" data-delta="500">+500</button>
-              <button class="mini-chip-btn minus" type="button" data-settle-add="${escapeHtml(name)}" data-delta="-10">-10</button>
-              <button class="mini-chip-btn minus" type="button" data-settle-add="${escapeHtml(name)}" data-delta="-50">-50</button>
               <button class="mini-chip-btn minus" type="button" data-settle-add="${escapeHtml(name)}" data-delta="-100">-100</button>
+              <button class="mini-chip-btn minus" type="button" data-settle-add="${escapeHtml(name)}" data-delta="-50">-50</button>
+              <button class="mini-chip-btn minus" type="button" data-settle-add="${escapeHtml(name)}" data-delta="-20">-20</button>
+              <button class="mini-chip-btn minus" type="button" data-settle-add="${escapeHtml(name)}" data-delta="-10">-10</button>
             </div>
           </div>
         `;

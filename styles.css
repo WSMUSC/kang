@@ -697,9 +697,9 @@ button, input, select {
 }
 
 .settle-quick-row {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
   gap: 5px;
-  flex-wrap: wrap;
 }
 
 .mini-chip-btn {
