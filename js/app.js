@@ -20,22 +20,40 @@ import {
   ];
 
   const DEFAULT_AVATARS = {
-    'คุณตา': '👴',
-    'คุณยาย': '👵',
+    'คุณตา': '👑',
+    'คุณยาย': '🌺',
     'จิ๊บ': '🌸',
     'เอก': '🎸',
     'นิก': '🎮',
-    'ขวัญ': '✨',
+    'ขวัญ': '🍀',
     'ต้น': '🌿',
     'ปาล์ม': '🌴',
     'ลิน': '🦋',
     'คีน': '🚀'
   };
 
+  const LEGACY_AVATAR_UPGRADES = {
+    'คุณตา': ['👴', '👑'],
+    'คุณยาย': ['👵', '🌺'],
+    'ขวัญ': ['✨', '🍀']
+  };
+
+  function upgradeLegacyAvatars(avatars) {
+    if (!avatars || typeof avatars !== 'object') return false;
+    let changed = false;
+    for (const [name, [oldIcon, newIcon]] of Object.entries(LEGACY_AVATAR_UPGRADES)) {
+      if (avatars[name] === oldIcon) {
+        avatars[name] = newIcon;
+        changed = true;
+      }
+    }
+    return changed;
+  }
+
   const AVATAR_POOL = [
-    '👴', '👵', '🌸', '🎸', '🎮', '✨', '🌿', '🌴', '🦋', '🚀',
+    '👑', '🌺', '🌸', '🎸', '🎮', '🍀', '🌿', '🌴', '🦋', '🚀',
     '♠️', '♥️', '♦️', '♣️', '🃏', '🦊', '🐼', '🐱', '🐶', '🐰',
-    '🦁', '🐯', '🐸', '🐧', '🌻', '🍀', '🔥', '⭐', '🎯', '👑'
+    '🦁', '🐯', '🐸', '🐧', '🌻', '🎀', '🔥', '⭐', '🎯', '🎩'
   ];
 
   const AVATAR_TINTS = [
@@ -276,6 +294,7 @@ import {
           parsed.session.checkedTransfers = parsed.session.checkedTransfers || {};
           parsed.session.endingChips = parsed.session.endingChips || {};
           parsed.avatars = parsed.avatars || { ...DEFAULT_AVATARS };
+          upgradeLegacyAvatars(parsed.avatars);
           parsed.history = Array.isArray(parsed.history) ? parsed.history : [];
           parsed.lang = parsed.lang === 'en' ? 'en' : 'th';
           return parsed;
@@ -360,6 +379,9 @@ import {
         }
         if (data.avatars && typeof data.avatars === 'object') {
           state.avatars = { ...DEFAULT_AVATARS, ...data.avatars };
+          if (upgradeLegacyAvatars(state.avatars)) {
+            pushTableMeta(true);
+          }
         }
         state.session.id = data.sessionId || state.session.id;
         state.session.startedAt = data.startedAt || state.session.startedAt;
