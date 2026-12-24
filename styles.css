@@ -54,10 +54,12 @@ html, body {
   font-family: 'Prompt', -apple-system, BlinkMacSystemFont, 'Sukhumvit Set', 'Thonburi', 'Segoe UI', sans-serif;
   line-height: 1.45;
   min-height: 100%;
+  touch-action: manipulation;
 }
 
 button, input, select {
   font-family: inherit;
+  touch-action: manipulation;
 }
 
 .hidden {
@@ -705,14 +707,24 @@ button, input, select {
   background: var(--surface-muted);
   color: var(--text);
   border-radius: 8px;
-  padding: 4px 8px;
+  padding: 5px 8px;
   font-size: 0.74rem;
   font-weight: 600;
   cursor: pointer;
 }
 
+.mini-chip-btn.minus {
+  background: var(--negative-bg);
+  color: var(--negative);
+  border-color: #fecaca;
+}
+
 .mini-chip-btn:active {
   background: var(--felt-100);
+}
+
+.mini-chip-btn.minus:active {
+  background: #fecaca;
 }
 
 /* Segmented Control */

@@ -863,7 +863,9 @@ import {
               <button class="mini-chip-btn" type="button" data-settle-add="${escapeHtml(name)}" data-delta="50">+50</button>
               <button class="mini-chip-btn" type="button" data-settle-add="${escapeHtml(name)}" data-delta="100">+100</button>
               <button class="mini-chip-btn" type="button" data-settle-add="${escapeHtml(name)}" data-delta="500">+500</button>
-              <button class="mini-chip-btn" type="button" data-settle-zero="${escapeHtml(name)}">0</button>
+              <button class="mini-chip-btn minus" type="button" data-settle-add="${escapeHtml(name)}" data-delta="-10">-10</button>
+              <button class="mini-chip-btn minus" type="button" data-settle-add="${escapeHtml(name)}" data-delta="-50">-50</button>
+              <button class="mini-chip-btn minus" type="button" data-settle-add="${escapeHtml(name)}" data-delta="-100">-100</button>
             </div>
           </div>
         `;
@@ -1442,16 +1444,7 @@ import {
         const name = addBtn.dataset.settleAdd;
         const delta = Number(addBtn.dataset.delta) || 0;
         const cur = Number(state.session.endingChips[name]) || 0;
-        state.session.endingChips[name] = cur + delta;
-        saveState();
-        pushTableMeta(false);
-        renderAll();
-        return;
-      }
-      const zeroBtn = e.target.closest('[data-settle-zero]');
-      if (zeroBtn) {
-        const name = zeroBtn.dataset.settleZero;
-        state.session.endingChips[name] = 0;
+        state.session.endingChips[name] = Math.max(0, cur + delta);
         saveState();
         pushTableMeta(false);
         renderAll();
