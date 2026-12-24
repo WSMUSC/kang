@@ -62,27 +62,6 @@
     <main class="app-main">
       <!-- VIEW 1: TABLE (ACTIVE GAME) -->
       <section id="view-table" class="view active" aria-label="Table">
-        <!-- Who's Playing Quick Picker -->
-        <div class="who-playing-card" id="whoPlayingCard">
-          <div class="who-playing-head">
-            <button id="btnToggleWhoPlaying" class="who-playing-toggle" type="button" aria-expanded="true">
-              <span class="who-playing-title">
-                <span>👥</span>
-                <span data-i18n="whosPlaying">ใครเล่นวงนี้บ้าง?</span>
-                <span class="who-playing-count" id="whoPlayingCount"></span>
-              </span>
-              <span class="who-chevron" id="whoChevron">▾</span>
-            </button>
-            <div class="who-quick-btns">
-              <button id="btnInlineAll" class="link-btn" type="button" data-i18n="selectAll">ทั้งหมด</button>
-              <button id="btnInlineClear" class="link-btn" type="button" data-i18n="deselectAll">ล้าง</button>
-            </div>
-          </div>
-          <div class="who-playing-body" id="whoPlayingBody">
-            <div id="inlinePlayerPicker" class="inline-player-picker"></div>
-          </div>
-        </div>
-
         <div class="section-bar">
           <h2 class="section-title" data-i18n="playersAtTable">ผู้เล่นในวง</h2>
           <div class="section-actions">

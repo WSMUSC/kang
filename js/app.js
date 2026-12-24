@@ -294,7 +294,6 @@ import {
   let activeTxPlayer = null;
   let activeTxType = 'buy';
   let quickStartModes = {};
-  let whoPlayingCollapsed = false;
   let toastTimer = null;
   let syncStatus = isCloudEnabled() ? 'connecting' : 'local';
   let cloudAllTransactions = [];
@@ -666,27 +665,6 @@ import {
   }
 
   function renderTableView(ledger) {
-    // Inline Who's Playing picker
-    const whoCard = document.getElementById('whoPlayingCard');
-    whoCard.classList.toggle('collapsed', whoPlayingCollapsed);
-    document.getElementById('btnToggleWhoPlaying').setAttribute('aria-expanded', String(!whoPlayingCollapsed));
-    document.getElementById('whoPlayingCount').textContent = `${ledger.players.length}/${state.roster.length}`;
-
-    const inlinePicker = document.getElementById('inlinePlayerPicker');
-    inlinePicker.innerHTML = state.roster.map(name => {
-      const active = state.session.activePlayers.includes(name) ||
-        state.session.transactions.some(tx => tx.player === name);
-      return `
-        <button class="player-toggle-pill ${active ? 'active' : ''}" type="button" data-inline-toggle="${escapeHtml(name)}">
-          <span>${escapeHtml(getAvatarIcon(name))}</span>
-          <span>${escapeHtml(name)}</span>
-          ${active ? '<span class="pill-check">✓</span>' : ''}
-        </button>
-      `;
-    }).join('') + `
-      <button class="player-toggle-pill add-btn" type="button" id="btnInlineAddPlayer">${t('addGuestShort')}</button>
-    `;
-
     const grid = document.getElementById('playerGrid');
     const empty = document.getElementById('emptyTableState');
 
@@ -1233,38 +1211,6 @@ import {
       pushTableMeta(true);
       renderAll();
     }
-
-    // Inline Who's Playing controls
-    document.getElementById('btnToggleWhoPlaying').addEventListener('click', () => {
-      whoPlayingCollapsed = !whoPlayingCollapsed;
-      renderTableView(computeLedger());
-    });
-
-    document.getElementById('btnInlineAll').addEventListener('click', () => {
-      state.session.activePlayers = [...state.roster];
-      saveState();
-      pushTableMeta(true);
-      renderAll();
-    });
-
-    document.getElementById('btnInlineClear').addEventListener('click', () => {
-      const locked = new Set(state.session.transactions.map(tx => tx.player));
-      state.session.activePlayers = state.session.activePlayers.filter(p => locked.has(p));
-      saveState();
-      pushTableMeta(true);
-      renderAll();
-    });
-
-    document.getElementById('inlinePlayerPicker').addEventListener('click', e => {
-      if (e.target.closest('#btnInlineAddPlayer')) {
-        openPlayersModal();
-        setTimeout(() => document.getElementById('newPlayerInput').focus(), 80);
-        return;
-      }
-      const btn = e.target.closest('[data-inline-toggle]');
-      if (!btn) return;
-      togglePlayerInSession(btn.dataset.inlineToggle);
-    });
 
     // Open players modal
     document.getElementById('btnPlayers').addEventListener('click', openPlayersModal);
