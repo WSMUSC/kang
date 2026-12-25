@@ -504,40 +504,40 @@ import {
     const rand = mulberry32(seed);
     const W = 200;
     const H = 120;
-    // Place focal center slightly off-center right for modern editorial framing
-    const cx = W * (0.58 + rand() * 0.24);
-    const cy = H * (0.34 + rand() * 0.34);
+    // Keep center balanced near the middle so every curve sweeps edge-to-edge across the full cell
+    const cx = W * (0.42 + rand() * 0.16);
+    const cy = H * (0.42 + rand() * 0.16);
     const family = Math.floor(rand() * 6);
     const paths = [];
 
     if (family === 0) {
-      // 1. Hypotrochoid / Spirograph
-      const R = 34 + rand() * 16;
+      // 1. Full-bleed Hypotrochoid / Spirograph
+      const R = 74 + rand() * 24;
       const ratios = [[5, 3], [7, 3], [7, 4], [8, 3], [9, 4], [5, 2], [7, 2]];
       const [p, q] = ratios[Math.floor(rand() * ratios.length)];
       const r = (R * q) / p;
-      const d = r * (0.75 + rand() * 0.95);
+      const d = r * (0.85 + rand() * 0.75);
       const rot = rand() * Math.PI * 2;
-      const steps = 180;
+      const steps = 200;
       const maxT = Math.PI * 2 * q;
       let dStr = '';
       for (let i = 0; i <= steps; i++) {
         const t = (i / steps) * maxT;
-        const x0 = (R - r) * Math.cos(t) + d * Math.cos(((R - r) / r) * t);
+        const x0 = ((R - r) * Math.cos(t) + d * Math.cos(((R - r) / r) * t)) * 1.35;
         const y0 = (R - r) * Math.sin(t) - d * Math.sin(((R - r) / r) * t);
         const x = cx + x0 * Math.cos(rot) - y0 * Math.sin(rot);
         const y = cy + x0 * Math.sin(rot) + y0 * Math.cos(rot);
         dStr += (i === 0 ? 'M' : 'L') + x.toFixed(1) + ',' + y.toFixed(1);
       }
-      paths.push(`<path d="${dStr}" stroke-width="1.25"/>`);
+      paths.push(`<path d="${dStr}" stroke-width="1.35"/>`);
     } else if (family === 1) {
-      // 2. Lissajous Harmonic Knot
+      // 2. Full-bleed Lissajous Harmonic Knot
       const pairs = [[3, 2], [4, 3], [5, 4], [5, 3], [3, 4], [2, 5]];
       const [a, b] = pairs[Math.floor(rand() * pairs.length)];
       const delta = (0.2 + rand() * 0.8) * Math.PI;
-      const rx = 46 + rand() * 24;
-      const ry = 34 + rand() * 16;
-      const steps = 160;
+      const rx = 96 + rand() * 18;
+      const ry = 56 + rand() * 14;
+      const steps = 180;
       let dStr = '';
       for (let i = 0; i <= steps; i++) {
         const t = (i / steps) * Math.PI * 2;
@@ -545,84 +545,86 @@ import {
         const y = cy + ry * Math.sin(b * t);
         dStr += (i === 0 ? 'M' : 'L') + x.toFixed(1) + ',' + y.toFixed(1);
       }
-      paths.push(`<path d="${dStr}Z" stroke-width="1.3"/>`);
+      paths.push(`<path d="${dStr}Z" stroke-width="1.35"/>`);
     } else if (family === 2) {
-      // 3. Flowing Harmonic Wave Interference Ribbons
-      const lines = 6 + Math.floor(rand() * 4);
+      // 3. Full-bleed Flowing Harmonic Wave Interference Ribbons
+      const lines = 7 + Math.floor(rand() * 4);
       const freq1 = 0.022 + rand() * 0.022;
       const freq2 = 0.035 + rand() * 0.03;
-      const amp1 = 12 + rand() * 14;
-      const amp2 = 5 + rand() * 9;
+      const amp1 = 14 + rand() * 14;
+      const amp2 = 6 + rand() * 9;
       const phase0 = rand() * Math.PI * 2;
       const tilt = (rand() - 0.5) * 0.35;
       for (let k = 0; k < lines; k++) {
-        const yBase = 14 + (k / (lines - 1)) * (H - 22);
+        const yBase = -6 + (k / (lines - 1)) * (H + 12);
         const ph = phase0 + k * (0.28 + rand() * 0.14);
         let dStr = '';
-        for (let x = -8; x <= W + 8; x += 8) {
+        for (let x = -10; x <= W + 10; x += 8) {
           const y = yBase + tilt * (x - W / 2) + amp1 * Math.sin(freq1 * x + ph) + amp2 * Math.cos(freq2 * x - ph * 0.7);
-          dStr += (x === -8 ? 'M' : 'L') + x.toFixed(1) + ',' + y.toFixed(1);
+          dStr += (x === -10 ? 'M' : 'L') + x.toFixed(1) + ',' + y.toFixed(1);
         }
-        paths.push(`<path d="${dStr}" stroke-width="${(0.95 + (k % 2) * 0.35).toFixed(2)}" stroke-opacity="${(0.55 + (k / lines) * 0.45).toFixed(2)}"/>`);
+        paths.push(`<path d="${dStr}" stroke-width="${(1.0 + (k % 2) * 0.35).toFixed(2)}" stroke-opacity="${(0.55 + (k / lines) * 0.45).toFixed(2)}"/>`);
       }
     } else if (family === 3) {
-      // 4. Concentric Polar Modulated Contours (Organic Topographic Ripples)
-      const rings = 5 + Math.floor(rand() * 3);
+      // 4. Full-bleed Concentric Polar Modulated Contours (Topographic Ripples)
+      const rings = 7 + Math.floor(rand() * 3);
       const m = 2 + Math.floor(rand() * 4);
       const n = m + 1 + Math.floor(rand() * 3);
       const phi = rand() * Math.PI * 2;
-      const a = 4 + rand() * 6;
-      const b = 2 + rand() * 4;
+      const a = 7 + rand() * 8;
+      const b = 4 + rand() * 6;
       for (let k = 1; k <= rings; k++) {
-        const baseR = 11 + k * 9.5;
+        const baseR = 14 + k * 14;
         let dStr = '';
-        const steps = 84;
+        const steps = 90;
         for (let i = 0; i <= steps; i++) {
           const th = (i / steps) * Math.PI * 2;
           const r = baseR + a * Math.sin(m * th + phi + k * 0.25) + b * Math.cos(n * th - phi);
-          const x = cx + r * Math.cos(th);
+          const x = cx + r * 1.32 * Math.cos(th);
           const y = cy + r * Math.sin(th);
           dStr += (i === 0 ? 'M' : 'L') + x.toFixed(1) + ',' + y.toFixed(1);
         }
-        paths.push(`<path d="${dStr}Z" stroke-width="1.15" stroke-opacity="${(0.95 - k * 0.08).toFixed(2)}"/>`);
+        paths.push(`<path d="${dStr}Z" stroke-width="1.2" stroke-opacity="${(0.95 - k * 0.06).toFixed(2)}"/>`);
       }
     } else if (family === 4) {
-      // 5. Maurer Rose (Geometric Straight-Line Web)
+      // 5. Full-bleed Maurer Rose (Geometric Straight-Line Web)
       const n = 2 + Math.floor(rand() * 6);
       const degs = [29, 39, 47, 53, 61, 71, 83, 97];
       const dStep = degs[Math.floor(rand() * degs.length)];
-      const scale = 42 + rand() * 14;
+      const rx = 104 + rand() * 18;
+      const ry = 66 + rand() * 14;
       const rot = rand() * Math.PI * 2;
       let dStr = '';
-      const pts = 72;
+      const pts = 76;
       for (let i = 0; i <= pts; i++) {
         const k = (i * dStep * Math.PI) / 180;
-        const r = scale * Math.sin(n * k);
-        const x = cx + r * Math.cos(k + rot);
-        const y = cy + r * Math.sin(k + rot);
+        const r = Math.sin(n * k);
+        const x = cx + rx * r * Math.cos(k + rot);
+        const y = cy + ry * r * Math.sin(k + rot);
         dStr += (i === 0 ? 'M' : 'L') + x.toFixed(1) + ',' + y.toFixed(1);
       }
-      paths.push(`<path d="${dStr}" stroke-width="1.05"/>`);
+      paths.push(`<path d="${dStr}" stroke-width="1.15"/>`);
     } else {
-      // 6. Rhodonea (Rose Curve) + Orbiting Arcs
+      // 6. Full-bleed Rhodonea (Rose Curve)
       const pairs = [[3, 2], [4, 3], [5, 2], [5, 3], [7, 3], [5, 4]];
       const [n, d] = pairs[Math.floor(rand() * pairs.length)];
-      const scale = 42 + rand() * 14;
+      const rx = 104 + rand() * 18;
+      const ry = 66 + rand() * 14;
       const rot = rand() * Math.PI * 2;
       const maxT = Math.PI * 2 * d;
-      const steps = 170;
+      const steps = 180;
       let dStr = '';
       for (let i = 0; i <= steps; i++) {
         const th = (i / steps) * maxT;
-        const r = scale * Math.cos((n / d) * th);
-        const x = cx + r * Math.cos(th + rot);
-        const y = cy + r * Math.sin(th + rot);
+        const r = Math.cos((n / d) * th);
+        const x = cx + rx * r * Math.cos(th + rot);
+        const y = cy + ry * r * Math.sin(th + rot);
         dStr += (i === 0 ? 'M' : 'L') + x.toFixed(1) + ',' + y.toFixed(1);
       }
-      paths.push(`<path d="${dStr}" stroke-width="1.25"/>`);
+      paths.push(`<path d="${dStr}" stroke-width="1.3"/>`);
     }
 
-    return `<svg class="card-bg-art" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" fill="none" stroke="${color}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths.join('')}</svg>`;
+    return `<svg class="card-bg-art" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" fill="none" stroke="${color}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths.join('')}</svg>`;
   }
 
   function refreshCardLineArt() {
