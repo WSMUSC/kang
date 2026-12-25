@@ -38,7 +38,7 @@
   --radius-lg: 22px;
   --shadow-sm: 0 2px 8px rgba(6, 35, 26, 0.06);
   --shadow-md: 0 8px 24px rgba(6, 35, 26, 0.12);
-  --nav-height: 56px;
+  --nav-height: 62px;
 }
 
 * {
@@ -80,9 +80,9 @@ button, input, select {
 .app-header {
   background: linear-gradient(155deg, var(--felt-800) 0%, var(--felt-900) 55%, var(--felt-950) 100%);
   color: #fff;
-  padding: calc(env(safe-area-inset-top, 0px) + 10px) 12px 11px;
-  border-bottom-left-radius: 18px;
-  border-bottom-right-radius: 18px;
+  padding: calc(env(safe-area-inset-top, 0px) + 12px) 14px 14px;
+  border-bottom-left-radius: 20px;
+  border-bottom-right-radius: 20px;
   box-shadow: var(--shadow-md);
   position: sticky;
   top: 0;
@@ -93,8 +93,8 @@ button, input, select {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 8px;
+  gap: 10px;
+  margin-bottom: 10px;
 }
 
 .brand {
@@ -240,7 +240,7 @@ button, input, select {
 /* Main Content */
 .app-main {
   flex: 1;
-  padding: 10px 10px 10px;
+  padding: 12px 14px 16px;
 }
 
 .view {
@@ -342,22 +342,24 @@ button, input, select {
   border-radius: 999px;
 }
 
-/* Player Grid */
+/* Player Grid (Single Column, Spacious Horizontal Rows) */
 .player-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 7px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
 .player-card {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 13px;
-  padding: 7px 8px;
+  border-radius: 14px;
+  padding: 10px 12px;
   box-shadow: var(--shadow-sm);
   display: flex;
-  flex-direction: column;
-  gap: 6px;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
   cursor: pointer;
   transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease;
 }
@@ -368,20 +370,22 @@ button, input, select {
 }
 
 .player-card:active {
-  transform: scale(0.985);
+  transform: scale(0.99);
 }
 
 .player-card-head {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
 }
 
 .player-card .avatar {
-  width: 30px;
-  height: 30px;
-  border-radius: 9px;
-  font-size: 1rem;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  font-size: 1.15rem;
 }
 
 .avatar {
@@ -412,22 +416,21 @@ button, input, select {
 .player-name-row {
   display: flex;
   align-items: baseline;
-  justify-content: space-between;
-  gap: 4px;
+  gap: 7px;
 }
 
 .player-name {
   font-weight: 700;
-  font-size: 0.9rem;
+  font-size: 0.96rem;
   color: var(--text);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  line-height: 1.2;
+  line-height: 1.25;
 }
 
 .player-chips-val {
-  font-size: 0.82rem;
+  font-size: 0.85rem;
   font-weight: 700;
   color: var(--felt-800);
   font-variant-numeric: tabular-nums;
@@ -435,13 +438,13 @@ button, input, select {
 }
 
 .player-sub-line {
-  font-size: 0.68rem;
+  font-size: 0.74rem;
   color: var(--text-muted);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  line-height: 1.2;
+  margin-top: 1px;
 }
 
 .player-sub-line .tag-buy { color: var(--buy); font-weight: 600; }
@@ -449,18 +452,19 @@ button, input, select {
 .player-sub-line .tag-credit { color: var(--return); font-weight: 600; }
 
 .player-quick-actions {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 4px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
 }
 
 .qa-btn {
   border: 1px solid var(--border);
   background: var(--felt-50);
   color: var(--text);
-  border-radius: 7px;
-  padding: 4px 2px;
-  font-size: 0.72rem;
+  border-radius: 9px;
+  padding: 6px 10px;
+  font-size: 0.78rem;
   font-weight: 600;
   cursor: pointer;
   text-align: center;
