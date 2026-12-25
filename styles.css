@@ -497,16 +497,37 @@ button, input, select {
   overflow: hidden;
 }
 
-.has-math-art > *:not(.card-bg-art):not(#headerBgArt) {
+.has-math-art > *:not(.card-bg-art):not(#headerBgArt):not(#txModalBgArt) {
   position: relative;
   z-index: 1;
 }
 
-#headerBgArt {
+#headerBgArt, #txModalBgArt {
   position: absolute;
   inset: 0;
   pointer-events: none;
   z-index: 0;
+}
+
+#txModalBgArt .card-bg-art {
+  opacity: 0.13;
+}
+
+#txModalSheet .amount-box,
+#txModalSheet .chip-btn,
+#txModalSheet .note-input,
+#txModalSheet .tx-type-btn:not(.active) {
+  background: rgba(255, 255, 255, 0.84);
+}
+
+#txModalSheet .tx-type-btn {
+  position: relative;
+  overflow: hidden;
+}
+
+#txModalSheet .tx-type-btn > *:not(.card-bg-art) {
+  position: relative;
+  z-index: 1;
 }
 
 #headerBgArt .card-bg-art {

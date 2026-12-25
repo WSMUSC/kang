@@ -1289,8 +1289,18 @@ import {
     activeTxType = defaultType;
     const ledger = computeLedger();
     const p = ledger.byPlayer[playerName];
+    const theme = getCardTheme(playerName);
 
-    document.getElementById('txAvatar').style.background = getAvatarColor(playerName);
+    const sheet = document.getElementById('txModalSheet');
+    if (sheet) {
+      sheet.style.background = theme.bg;
+    }
+    const bgArt = document.getElementById('txModalBgArt');
+    if (bgArt) {
+      bgArt.innerHTML = generateMathLineArt(playerName, theme.ink, p.netChipsIssued + 19);
+    }
+
+    document.getElementById('txAvatar').style.background = 'rgba(255, 255, 255, 0.85)';
     document.getElementById('txAvatar').textContent = getAvatarIcon(playerName);
     document.getElementById('txModalTitle').textContent = playerName;
     document.getElementById('txPlayerSummary').textContent =
@@ -1306,8 +1316,23 @@ import {
 
   function setTxType(type) {
     activeTxType = type;
+    const typeColors = {
+      buy: '#0f766e',
+      borrow: '#c2410c',
+      return: '#2563eb',
+      cashout: '#7c3aed'
+    };
     document.querySelectorAll('.tx-type-btn').forEach(btn => {
-      btn.classList.toggle('active', btn.dataset.txType === type);
+      const isActive = btn.dataset.txType === type;
+      btn.classList.toggle('active', isActive);
+      const oldArt = btn.querySelector('.card-bg-art');
+      if (oldArt) oldArt.remove();
+      if (isActive) {
+        btn.insertAdjacentHTML(
+          'afterbegin',
+          generateMathLineArt(`__TX_${type}__`, typeColors[type] || '#0f766e', 5, 'subtle')
+        );
+      }
     });
 
     const ledger = computeLedger();
