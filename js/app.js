@@ -463,19 +463,37 @@ import {
   }
 
   const CARD_THEMES = [
-    { bg: 'linear-gradient(145deg, #ecf8f3 0%, #ddf2e9 100%)', border: '#bde2d3' },
-    { bg: 'linear-gradient(145deg, #fef7e6 0%, #fcedcb 100%)', border: '#f2d497' },
-    { bg: 'linear-gradient(145deg, #fdf0f5 0%, #fae0ea 100%)', border: '#f1c1d5' },
-    { bg: 'linear-gradient(145deg, #eef6ff 0%, #dfeeff 100%)', border: '#bdd9fa' },
-    { bg: 'linear-gradient(145deg, #f5f1ff 0%, #eae1ff 100%)', border: '#d2c1fa' },
-    { bg: 'linear-gradient(145deg, #eef8f1 0%, #dff2e4 100%)', border: '#bce0c6' },
-    { bg: 'linear-gradient(145deg, #fff3eb 0%, #ffe5d5 100%)', border: '#f8c8ac' },
-    { bg: 'linear-gradient(145deg, #ebf9fc 0%, #dbf2f7 100%)', border: '#b6e0ea' },
-    { bg: 'linear-gradient(145deg, #fbf1fc 0%, #f3e0f7 100%)', border: '#e3c0ea' },
-    { bg: 'linear-gradient(145deg, #f4fae8 0%, #e8f4d2 100%)', border: '#cce0a6' },
-    { bg: 'linear-gradient(145deg, #fef2f2 0%, #fee2e2 100%)', border: '#f8c2c2' },
-    { bg: 'linear-gradient(145deg, #eef2ff 0%, #e0e7ff 100%)', border: '#c4d0fb' }
+    { bg: 'linear-gradient(145deg, #ecf8f3 0%, #ddf2e9 100%)', border: '#bde2d3', ink: '#0f766e', art: 'spade' },
+    { bg: 'linear-gradient(145deg, #fef7e6 0%, #fcedcb 100%)', border: '#f2d497', ink: '#b45309', art: 'chip' },
+    { bg: 'linear-gradient(145deg, #fdf0f5 0%, #fae0ea 100%)', border: '#f1c1d5', ink: '#be185d', art: 'heart' },
+    { bg: 'linear-gradient(145deg, #eef6ff 0%, #dfeeff 100%)', border: '#bdd9fa', ink: '#1d4ed8', art: 'diamond' },
+    { bg: 'linear-gradient(145deg, #f5f1ff 0%, #eae1ff 100%)', border: '#d2c1fa', ink: '#6d28d9', art: 'club' },
+    { bg: 'linear-gradient(145deg, #eef8f1 0%, #dff2e4 100%)', border: '#bce0c6', ink: '#047857', art: 'cards' },
+    { bg: 'linear-gradient(145deg, #fff3eb 0%, #ffe5d5 100%)', border: '#f8c8ac', ink: '#c2410c', art: 'chip' },
+    { bg: 'linear-gradient(145deg, #ebf9fc 0%, #dbf2f7 100%)', border: '#b6e0ea', ink: '#0369a1', art: 'spade' },
+    { bg: 'linear-gradient(145deg, #fbf1fc 0%, #f3e0f7 100%)', border: '#e3c0ea', ink: '#9333ea', art: 'heart' },
+    { bg: 'linear-gradient(145deg, #f4fae8 0%, #e8f4d2 100%)', border: '#cce0a6', ink: '#3f6212', art: 'diamond' },
+    { bg: 'linear-gradient(145deg, #fef2f2 0%, #fee2e2 100%)', border: '#f8c2c2', ink: '#b91c1c', art: 'club' },
+    { bg: 'linear-gradient(145deg, #eef2ff 0%, #e0e7ff 100%)', border: '#c4d0fb', ink: '#4338ca', art: 'cards' }
   ];
+
+  function getCardBgSvg(art, color) {
+    switch (art) {
+      case 'spade':
+        return `<svg class="card-bg-art" viewBox="0 0 64 64" fill="${color}" aria-hidden="true"><path d="M32 6C22 18 10 26 10 38c0 7 5.5 12 12 12 4.2 0 7.6-2 9.5-5-.6 4.8-2.5 8.8-6.5 11h14c-4-2.2-5.9-6.2-6.5-11 1.9 3 5.3 5 9.5 5 6.5 0 12-5 12-12C54 26 42 18 32 6z"/></svg>`;
+      case 'heart':
+        return `<svg class="card-bg-art" viewBox="0 0 64 64" fill="${color}" aria-hidden="true"><path d="M32 56S8 41 8 23c0-8.3 6.5-15 14.5-15 4.8 0 9.1 2.4 11.5 6.1C36.4 10.4 40.7 8 45.5 8 53.5 8 60 14.7 60 23c0 18-28 33-28 33z"/></svg>`;
+      case 'diamond':
+        return `<svg class="card-bg-art" viewBox="0 0 64 64" fill="${color}" aria-hidden="true"><path d="M32 5l22 27-22 27L10 32 32 5z"/></svg>`;
+      case 'club':
+        return `<svg class="card-bg-art" viewBox="0 0 64 64" fill="${color}" aria-hidden="true"><circle cx="32" cy="18" r="11"/><circle cx="19" cy="34" r="11"/><circle cx="45" cy="34" r="11"/><path d="M29 36h6l4 22H25l4-22z"/></svg>`;
+      case 'cards':
+        return `<svg class="card-bg-art" viewBox="0 0 64 64" fill="none" stroke="${color}" stroke-width="3.5" aria-hidden="true"><rect x="10" y="14" width="28" height="38" rx="5" transform="rotate(-12 24 33)"/><rect x="26" y="10" width="28" height="38" rx="5" fill="${color}" fill-opacity="0.25" transform="rotate(8 40 29)"/></svg>`;
+      case 'chip':
+      default:
+        return `<svg class="card-bg-art" viewBox="0 0 64 64" fill="none" stroke="${color}" aria-hidden="true"><circle cx="32" cy="32" r="24" stroke-width="6" stroke-dasharray="9 6"/><circle cx="32" cy="32" r="15" stroke-width="2.5"/><circle cx="32" cy="32" r="6" fill="${color}"/></svg>`;
+    }
+  }
 
   function getCardTheme(name) {
     const idx = state.roster.indexOf(name);
@@ -752,6 +770,7 @@ import {
       const theme = getCardTheme(name);
       return `
         <div class="player-card" style="background:${theme.bg};border-color:${theme.border};" data-open-tx="${escapeHtml(name)}" data-default-type="buy">
+          ${getCardBgSvg(theme.art, theme.ink)}
           <div class="player-card-head">
             <div class="avatar" style="background:${getAvatarColor(name)}">${escapeHtml(getAvatarIcon(name))}</div>
             <div class="player-head-text">

@@ -49,7 +49,11 @@
 html, body {
   margin: 0;
   padding: 0;
-  background: var(--bg);
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(circle at 20% 10%, rgba(17, 84, 64, 0.06), transparent 45%),
+    radial-gradient(circle at 85% 80%, rgba(212, 155, 39, 0.06), transparent 45%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cg fill='%230b3d2e' fill-opacity='0.035'%3E%3Cpath d='M24 6l4 6-4 6-4-6zM6 24l6 4-6 4-6-4zM42 24l6 4-6 4-6-4zM24 30l4 6-4 6-4-6z'/%3E%3C/g%3E%3C/svg%3E");
   color: var(--text);
   font-family: 'Prompt', -apple-system, BlinkMacSystemFont, 'Sukhumvit Set', 'Thonburi', 'Segoe UI', sans-serif;
   line-height: 1.45;
@@ -472,6 +476,8 @@ button, input, select {
 }
 
 .player-card {
+  position: relative;
+  overflow: hidden;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 14px;
@@ -484,6 +490,23 @@ button, input, select {
   gap: 10px;
   cursor: pointer;
   transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.card-bg-art {
+  position: absolute;
+  right: -6px;
+  bottom: -10px;
+  width: 78px;
+  height: 78px;
+  pointer-events: none;
+  opacity: 0.14;
+  z-index: 0;
+  transform: rotate(-10deg);
+}
+
+.player-card > *:not(.card-bg-art) {
+  position: relative;
+  z-index: 1;
 }
 
 .player-card:hover {
