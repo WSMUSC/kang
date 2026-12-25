@@ -499,7 +499,7 @@ import {
     return h >>> 0;
   }
 
-  function generateMathLineArt(playerName, color, extraSalt = 0) {
+  function generateMathLineArt(playerName, color, extraSalt = 0, extraClass = '') {
     const seed = hashSeed(`${playerName}:${artEpoch}:${extraSalt}`);
     const rand = mulberry32(seed);
     const W = 200;
@@ -624,22 +624,24 @@ import {
       paths.push(`<path d="${dStr}" stroke-width="1.3"/>`);
     }
 
-    return `<svg class="card-bg-art" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" fill="none" stroke="${color}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths.join('')}</svg>`;
+    const cls = extraClass ? `card-bg-art ${extraClass}` : 'card-bg-art';
+    return `<svg class="${cls}" data-art-key="${escapeHtml(playerName)}" data-art-color="${escapeHtml(color)}" data-art-salt="${extraSalt}" data-art-class="${escapeHtml(extraClass)}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" fill="none" stroke="${color}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths.join('')}</svg>`;
   }
 
   function refreshCardLineArt() {
-    if (currentView !== 'table') return;
     artEpoch = (artEpoch + 1) % 1000000;
-    const cards = document.querySelectorAll('#playerGrid .player-card');
-    cards.forEach(card => {
-      const name = card.dataset.openTx;
-      const existing = card.querySelector('.card-bg-art');
-      if (!name || !existing) return;
-      const theme = getCardTheme(name);
+    const svgs = document.querySelectorAll('.card-bg-art[data-art-key]');
+    svgs.forEach(existing => {
+      // Only morph visible SVGs
+      if (!existing.offsetParent && existing.parentElement?.id !== 'headerBgArt') return;
+      const key = existing.dataset.artKey;
+      const color = existing.dataset.artColor || '#0f766e';
+      const salt = Number(existing.dataset.artSalt) || 0;
+      const extraClass = existing.dataset.artClass || '';
       existing.classList.add('fading');
       setTimeout(() => {
         const tmp = document.createElement('div');
-        tmp.innerHTML = generateMathLineArt(name, theme.ink, state.session.transactions.length);
+        tmp.innerHTML = generateMathLineArt(key, color, salt, extraClass);
         const nextSvg = tmp.firstElementChild;
         if (nextSvg && existing.parentNode) {
           nextSvg.classList.add('fading');
@@ -879,6 +881,10 @@ import {
   }
 
   function renderHeader(ledger) {
+    const headerArt = document.getElementById('headerBgArt');
+    if (headerArt && !headerArt.firstElementChild) {
+      headerArt.innerHTML = generateMathLineArt('__HEADER__', '#f8d46c', 1);
+    }
     document.getElementById('sessionLabel').textContent =
       `${t('sessionStarted')} ${formatDate(state.session.startedAt)}`;
     document.getElementById('activePlayerCount').textContent = ledger.players.length;
@@ -981,9 +987,11 @@ import {
 
     listEl.innerHTML = txs.map(tx => {
       const m = metaByType[tx.type] || metaByType.buy;
+      const theme = getCardTheme(tx.player);
       const noteHtml = tx.note ? ` · ${escapeHtml(tx.note)}` : '';
       return `
-        <div class="log-item">
+        <div class="log-item has-math-art">
+          ${generateMathLineArt(tx.player, theme.ink, tx.amount, 'subtle')}
           <div class="log-left">
             <div class="log-type-badge ${tx.type}">${m.icon}</div>
             <div style="min-width:0;">
@@ -1016,23 +1024,26 @@ import {
     resultsEl.classList.remove('hidden');
 
     if (ledger.discrepancy === 0) {
-      banner.className = 'balance-banner balanced';
+      banner.className = 'balance-banner balanced has-math-art';
       banner.innerHTML = `
+        ${generateMathLineArt('__BALANCED__', '#0f8a5f', ledger.totalChipsOnTable, 'subtle')}
         <span>${t('balancedMsg')}</span>
         <span>${fmt(ledger.totalCountedChips)} / ${fmt(ledger.totalChipsOnTable)}</span>
       `;
     } else if (ledger.totalCountedChips === 0 && ledger.totalChipsOnTable > 0) {
-      banner.className = 'balance-banner neutral';
+      banner.className = 'balance-banner neutral has-math-art';
       banner.innerHTML = `
+        ${generateMathLineArt('__PROMPT__', '#0f766e', ledger.totalChipsOnTable, 'subtle')}
         <span>${t('enterReturnedPrompt')}</span>
         <span>${fmt(0)} / ${fmt(ledger.totalChipsOnTable)}</span>
       `;
     } else {
-      banner.className = 'balance-banner unbalanced';
+      banner.className = 'balance-banner unbalanced has-math-art';
       const label = ledger.discrepancy > 0
         ? `${t('unbalancedOver')} ${fmt(ledger.discrepancy)}`
         : `${t('unbalancedShort')} ${fmt(-ledger.discrepancy)}`;
       banner.innerHTML = `
+        ${generateMathLineArt('__WARN__', '#b45309', Math.abs(ledger.discrepancy), 'subtle')}
         <span>${label}</span>
         <span>${t('countedChips')} ${fmt(ledger.totalCountedChips)} / ${t('expectedChips')} ${fmt(ledger.totalChipsOnTable)}</span>
       `;
@@ -1045,11 +1056,13 @@ import {
     if (!focusedPlayer) {
       inputsEl.innerHTML = ledger.players.map(name => {
         const p = ledger.byPlayer[name];
+        const theme = getCardTheme(name);
         const val = state.session.endingChips[name] !== undefined && state.session.endingChips[name] !== ''
           ? state.session.endingChips[name]
           : '';
         return `
-          <div class="settle-input-row">
+          <div class="settle-input-row has-math-art" style="background:${theme.bg};border-color:${theme.border};">
+            ${generateMathLineArt(name, theme.ink, p.endChips + 7, 'subtle')}
             <div class="settle-row-top">
               <div class="settle-player-info">
                 <div class="avatar" style="background:${getAvatarColor(name)};width:34px;height:34px;font-size:1.1rem;">${escapeHtml(getAvatarIcon(name))}</div>
@@ -1115,7 +1128,8 @@ import {
         const key = `bank_pay_${p.name}_${-p.bankSettlement}`;
         const checked = !!state.session.checkedTransfers[key];
         return `
-          <div class="transfer-item ${checked ? 'checked' : ''}">
+          <div class="transfer-item has-math-art ${checked ? 'checked' : ''}">
+            ${generateMathLineArt(p.name, '#dc2626', -p.bankSettlement, 'subtle')}
             <label class="transfer-check-label">
               <input type="checkbox" data-check-transfer="${escapeHtml(key)}" ${checked ? 'checked' : ''}>
               <span>${escapeHtml(p.name)} <span class="transfer-arrow">→</span> 🏦</span>
@@ -1132,7 +1146,8 @@ import {
         const key = `bank_get_${p.name}_${p.bankSettlement}`;
         const checked = !!state.session.checkedTransfers[key];
         return `
-          <div class="transfer-item ${checked ? 'checked' : ''}">
+          <div class="transfer-item has-math-art ${checked ? 'checked' : ''}">
+            ${generateMathLineArt(p.name, '#0f8a5f', p.bankSettlement, 'subtle')}
             <label class="transfer-check-label">
               <input type="checkbox" data-check-transfer="${escapeHtml(key)}" ${checked ? 'checked' : ''}>
               <span>🏦 <span class="transfer-arrow">→</span> ${escapeHtml(p.name)}</span>
@@ -1164,7 +1179,8 @@ import {
             const key = `p2p_${tr.from}_${tr.to}_${tr.amount}`;
             const checked = !!state.session.checkedTransfers[key];
             return `
-              <div class="transfer-item ${checked ? 'checked' : ''}">
+              <div class="transfer-item has-math-art ${checked ? 'checked' : ''}">
+                ${generateMathLineArt(tr.fromName + tr.toName, '#0f766e', tr.amount, 'subtle')}
                 <label class="transfer-check-label">
                   <input type="checkbox" data-check-transfer="${escapeHtml(key)}" ${checked ? 'checked' : ''}>
                   <span>${escapeHtml(tr.fromName)} <span class="transfer-arrow">→</span> ${escapeHtml(tr.toName)}</span>
@@ -1252,7 +1268,8 @@ import {
         }).join('');
 
       return `
-        <div class="history-card">
+        <div class="history-card has-math-art">
+          ${generateMathLineArt(g.id, '#0f766e', g.totalChips || 1, 'subtle')}
           <div class="history-head">
             <div>
               <div class="history-date">🃏 ${formatDate(g.finishedAt)} · ${formatTime(g.finishedAt)}</div>
@@ -1318,8 +1335,11 @@ import {
     const grid = document.getElementById('rosterGrid');
     grid.innerHTML = state.roster.map(name => {
       const selected = state.session.activePlayers.includes(name);
+      const theme = getCardTheme(name);
+      const styleAttr = selected ? `style="background:${theme.bg};border-color:${theme.border};"` : '';
       return `
-        <div class="roster-chip ${selected ? 'selected' : ''}" data-toggle-player="${escapeHtml(name)}" role="button" tabindex="0">
+        <div class="roster-chip has-math-art ${selected ? 'selected' : ''}" ${styleAttr} data-toggle-player="${escapeHtml(name)}" role="button" tabindex="0">
+          ${selected ? generateMathLineArt(name, theme.ink, 3, 'subtle') : ''}
           <button class="roster-emoji-btn" type="button" data-cycle-avatar="${escapeHtml(name)}" title="Change icon">
             <span class="avatar" style="background:${getAvatarColor(name)};width:30px;height:30px;font-size:1rem;">${escapeHtml(getAvatarIcon(name))}</span>
           </button>

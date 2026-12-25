@@ -492,6 +492,27 @@ button, input, select {
   transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
+.has-math-art {
+  position: relative;
+  overflow: hidden;
+}
+
+.has-math-art > *:not(.card-bg-art):not(#headerBgArt) {
+  position: relative;
+  z-index: 1;
+}
+
+#headerBgArt {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+#headerBgArt .card-bg-art {
+  opacity: 0.14;
+}
+
 .card-bg-art {
   position: absolute;
   inset: 0;
@@ -501,6 +522,10 @@ button, input, select {
   opacity: 0.15;
   z-index: 0;
   transition: opacity 0.45s ease;
+}
+
+.card-bg-art.subtle {
+  opacity: 0.11;
 }
 
 .card-bg-art.fading {
