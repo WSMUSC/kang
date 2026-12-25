@@ -671,6 +671,8 @@ import {
   }
 
   function renderAll() {
+    const shell = document.querySelector('.app-shell');
+    if (shell) shell.classList.toggle('table-mode', currentView === 'table');
     applyI18n();
     const ledger = computeLedger();
     renderHeader(ledger);
@@ -704,10 +706,12 @@ import {
 
     if (ledger.players.length === 0) {
       grid.innerHTML = '';
+      grid.classList.remove('few-players');
       empty.classList.remove('hidden');
       return;
     }
     empty.classList.add('hidden');
+    grid.classList.toggle('few-players', ledger.players.length <= 6);
 
     grid.innerHTML = ledger.players.map(name => {
       const p = ledger.byPlayer[name];
