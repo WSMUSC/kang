@@ -462,6 +462,29 @@ import {
       .replace(/'/g, '&#39;');
   }
 
+  const CARD_THEMES = [
+    { bg: 'linear-gradient(145deg, #ecf8f3 0%, #ddf2e9 100%)', border: '#bde2d3' },
+    { bg: 'linear-gradient(145deg, #fef7e6 0%, #fcedcb 100%)', border: '#f2d497' },
+    { bg: 'linear-gradient(145deg, #fdf0f5 0%, #fae0ea 100%)', border: '#f1c1d5' },
+    { bg: 'linear-gradient(145deg, #eef6ff 0%, #dfeeff 100%)', border: '#bdd9fa' },
+    { bg: 'linear-gradient(145deg, #f5f1ff 0%, #eae1ff 100%)', border: '#d2c1fa' },
+    { bg: 'linear-gradient(145deg, #eef8f1 0%, #dff2e4 100%)', border: '#bce0c6' },
+    { bg: 'linear-gradient(145deg, #fff3eb 0%, #ffe5d5 100%)', border: '#f8c8ac' },
+    { bg: 'linear-gradient(145deg, #ebf9fc 0%, #dbf2f7 100%)', border: '#b6e0ea' },
+    { bg: 'linear-gradient(145deg, #fbf1fc 0%, #f3e0f7 100%)', border: '#e3c0ea' },
+    { bg: 'linear-gradient(145deg, #f4fae8 0%, #e8f4d2 100%)', border: '#cce0a6' },
+    { bg: 'linear-gradient(145deg, #fef2f2 0%, #fee2e2 100%)', border: '#f8c2c2' },
+    { bg: 'linear-gradient(145deg, #eef2ff 0%, #e0e7ff 100%)', border: '#c4d0fb' }
+  ];
+
+  function getCardTheme(name) {
+    const idx = state.roster.indexOf(name);
+    if (idx >= 0) return CARD_THEMES[idx % CARD_THEMES.length];
+    let hash = 0;
+    for (let i = 0; i < name.length; i++) hash = (hash * 31 + name.charCodeAt(i)) | 0;
+    return CARD_THEMES[Math.abs(hash) % CARD_THEMES.length];
+  }
+
   function getAvatarColor(name) {
     const idx = state.roster.indexOf(name);
     if (idx >= 0) return AVATAR_TINTS[idx % AVATAR_TINTS.length];
@@ -726,12 +749,13 @@ import {
       }
       const subHtml = parts.length > 0 ? parts.join(' · ') : t('statNoActivity');
 
+      const theme = getCardTheme(name);
       return `
-        <div class="player-card" data-open-tx="${escapeHtml(name)}" data-default-type="buy">
+        <div class="player-card" style="background:${theme.bg};border-color:${theme.border};" data-open-tx="${escapeHtml(name)}" data-default-type="buy">
           <div class="player-card-head">
             <div class="avatar" style="background:${getAvatarColor(name)}">${escapeHtml(getAvatarIcon(name))}</div>
             <div class="player-head-text">
-              <div class="player-name-row">
+              <div class="player-name-row" style="justify-content:space-between;">
                 <div class="player-name">${escapeHtml(name)}</div>
                 <div class="player-chips-val">${fmt(p.netChipsIssued)}</div>
               </div>
