@@ -326,6 +326,7 @@ import {
   let activeTxType = 'buy';
   let quickStartModes = {};
   let toastTimer = null;
+  let artEpoch = Math.floor(Math.random() * 100000);
   let syncStatus = isCloudEnabled() ? 'connecting' : 'local';
   let cloudAllTransactions = [];
   let metaSyncTimer = null;
@@ -477,22 +478,174 @@ import {
     { bg: 'linear-gradient(145deg, #eef2ff 0%, #e0e7ff 100%)', border: '#c4d0fb', ink: '#4338ca', art: 'cards' }
   ];
 
-  function getCardBgSvg(art, color) {
-    switch (art) {
-      case 'spade':
-        return `<svg class="card-bg-art" viewBox="0 0 64 64" fill="${color}" aria-hidden="true"><path d="M32 6C22 18 10 26 10 38c0 7 5.5 12 12 12 4.2 0 7.6-2 9.5-5-.6 4.8-2.5 8.8-6.5 11h14c-4-2.2-5.9-6.2-6.5-11 1.9 3 5.3 5 9.5 5 6.5 0 12-5 12-12C54 26 42 18 32 6z"/></svg>`;
-      case 'heart':
-        return `<svg class="card-bg-art" viewBox="0 0 64 64" fill="${color}" aria-hidden="true"><path d="M32 56S8 41 8 23c0-8.3 6.5-15 14.5-15 4.8 0 9.1 2.4 11.5 6.1C36.4 10.4 40.7 8 45.5 8 53.5 8 60 14.7 60 23c0 18-28 33-28 33z"/></svg>`;
-      case 'diamond':
-        return `<svg class="card-bg-art" viewBox="0 0 64 64" fill="${color}" aria-hidden="true"><path d="M32 5l22 27-22 27L10 32 32 5z"/></svg>`;
-      case 'club':
-        return `<svg class="card-bg-art" viewBox="0 0 64 64" fill="${color}" aria-hidden="true"><circle cx="32" cy="18" r="11"/><circle cx="19" cy="34" r="11"/><circle cx="45" cy="34" r="11"/><path d="M29 36h6l4 22H25l4-22z"/></svg>`;
-      case 'cards':
-        return `<svg class="card-bg-art" viewBox="0 0 64 64" fill="none" stroke="${color}" stroke-width="3.5" aria-hidden="true"><rect x="10" y="14" width="28" height="38" rx="5" transform="rotate(-12 24 33)"/><rect x="26" y="10" width="28" height="38" rx="5" fill="${color}" fill-opacity="0.25" transform="rotate(8 40 29)"/></svg>`;
-      case 'chip':
-      default:
-        return `<svg class="card-bg-art" viewBox="0 0 64 64" fill="none" stroke="${color}" aria-hidden="true"><circle cx="32" cy="32" r="24" stroke-width="6" stroke-dasharray="9 6"/><circle cx="32" cy="32" r="15" stroke-width="2.5"/><circle cx="32" cy="32" r="6" fill="${color}"/></svg>`;
+  // Seeded PRNG (mulberry32) for deterministic-per-seed mathematical line art
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return function () {
+      a |= 0;
+      a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function hashSeed(str) {
+    let h = 2166136261;
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
     }
+    return h >>> 0;
+  }
+
+  function generateMathLineArt(playerName, color, extraSalt = 0) {
+    const seed = hashSeed(`${playerName}:${artEpoch}:${extraSalt}`);
+    const rand = mulberry32(seed);
+    const W = 200;
+    const H = 120;
+    // Place focal center slightly off-center right for modern editorial framing
+    const cx = W * (0.58 + rand() * 0.24);
+    const cy = H * (0.34 + rand() * 0.34);
+    const family = Math.floor(rand() * 6);
+    const paths = [];
+
+    if (family === 0) {
+      // 1. Hypotrochoid / Spirograph
+      const R = 34 + rand() * 16;
+      const ratios = [[5, 3], [7, 3], [7, 4], [8, 3], [9, 4], [5, 2], [7, 2]];
+      const [p, q] = ratios[Math.floor(rand() * ratios.length)];
+      const r = (R * q) / p;
+      const d = r * (0.75 + rand() * 0.95);
+      const rot = rand() * Math.PI * 2;
+      const steps = 180;
+      const maxT = Math.PI * 2 * q;
+      let dStr = '';
+      for (let i = 0; i <= steps; i++) {
+        const t = (i / steps) * maxT;
+        const x0 = (R - r) * Math.cos(t) + d * Math.cos(((R - r) / r) * t);
+        const y0 = (R - r) * Math.sin(t) - d * Math.sin(((R - r) / r) * t);
+        const x = cx + x0 * Math.cos(rot) - y0 * Math.sin(rot);
+        const y = cy + x0 * Math.sin(rot) + y0 * Math.cos(rot);
+        dStr += (i === 0 ? 'M' : 'L') + x.toFixed(1) + ',' + y.toFixed(1);
+      }
+      paths.push(`<path d="${dStr}" stroke-width="1.25"/>`);
+    } else if (family === 1) {
+      // 2. Lissajous Harmonic Knot
+      const pairs = [[3, 2], [4, 3], [5, 4], [5, 3], [3, 4], [2, 5]];
+      const [a, b] = pairs[Math.floor(rand() * pairs.length)];
+      const delta = (0.2 + rand() * 0.8) * Math.PI;
+      const rx = 46 + rand() * 24;
+      const ry = 34 + rand() * 16;
+      const steps = 160;
+      let dStr = '';
+      for (let i = 0; i <= steps; i++) {
+        const t = (i / steps) * Math.PI * 2;
+        const x = cx + rx * Math.sin(a * t + delta);
+        const y = cy + ry * Math.sin(b * t);
+        dStr += (i === 0 ? 'M' : 'L') + x.toFixed(1) + ',' + y.toFixed(1);
+      }
+      paths.push(`<path d="${dStr}Z" stroke-width="1.3"/>`);
+    } else if (family === 2) {
+      // 3. Flowing Harmonic Wave Interference Ribbons
+      const lines = 6 + Math.floor(rand() * 4);
+      const freq1 = 0.022 + rand() * 0.022;
+      const freq2 = 0.035 + rand() * 0.03;
+      const amp1 = 12 + rand() * 14;
+      const amp2 = 5 + rand() * 9;
+      const phase0 = rand() * Math.PI * 2;
+      const tilt = (rand() - 0.5) * 0.35;
+      for (let k = 0; k < lines; k++) {
+        const yBase = 14 + (k / (lines - 1)) * (H - 22);
+        const ph = phase0 + k * (0.28 + rand() * 0.14);
+        let dStr = '';
+        for (let x = -8; x <= W + 8; x += 8) {
+          const y = yBase + tilt * (x - W / 2) + amp1 * Math.sin(freq1 * x + ph) + amp2 * Math.cos(freq2 * x - ph * 0.7);
+          dStr += (x === -8 ? 'M' : 'L') + x.toFixed(1) + ',' + y.toFixed(1);
+        }
+        paths.push(`<path d="${dStr}" stroke-width="${(0.95 + (k % 2) * 0.35).toFixed(2)}" stroke-opacity="${(0.55 + (k / lines) * 0.45).toFixed(2)}"/>`);
+      }
+    } else if (family === 3) {
+      // 4. Concentric Polar Modulated Contours (Organic Topographic Ripples)
+      const rings = 5 + Math.floor(rand() * 3);
+      const m = 2 + Math.floor(rand() * 4);
+      const n = m + 1 + Math.floor(rand() * 3);
+      const phi = rand() * Math.PI * 2;
+      const a = 4 + rand() * 6;
+      const b = 2 + rand() * 4;
+      for (let k = 1; k <= rings; k++) {
+        const baseR = 11 + k * 9.5;
+        let dStr = '';
+        const steps = 84;
+        for (let i = 0; i <= steps; i++) {
+          const th = (i / steps) * Math.PI * 2;
+          const r = baseR + a * Math.sin(m * th + phi + k * 0.25) + b * Math.cos(n * th - phi);
+          const x = cx + r * Math.cos(th);
+          const y = cy + r * Math.sin(th);
+          dStr += (i === 0 ? 'M' : 'L') + x.toFixed(1) + ',' + y.toFixed(1);
+        }
+        paths.push(`<path d="${dStr}Z" stroke-width="1.15" stroke-opacity="${(0.95 - k * 0.08).toFixed(2)}"/>`);
+      }
+    } else if (family === 4) {
+      // 5. Maurer Rose (Geometric Straight-Line Web)
+      const n = 2 + Math.floor(rand() * 6);
+      const degs = [29, 39, 47, 53, 61, 71, 83, 97];
+      const dStep = degs[Math.floor(rand() * degs.length)];
+      const scale = 42 + rand() * 14;
+      const rot = rand() * Math.PI * 2;
+      let dStr = '';
+      const pts = 72;
+      for (let i = 0; i <= pts; i++) {
+        const k = (i * dStep * Math.PI) / 180;
+        const r = scale * Math.sin(n * k);
+        const x = cx + r * Math.cos(k + rot);
+        const y = cy + r * Math.sin(k + rot);
+        dStr += (i === 0 ? 'M' : 'L') + x.toFixed(1) + ',' + y.toFixed(1);
+      }
+      paths.push(`<path d="${dStr}" stroke-width="1.05"/>`);
+    } else {
+      // 6. Rhodonea (Rose Curve) + Orbiting Arcs
+      const pairs = [[3, 2], [4, 3], [5, 2], [5, 3], [7, 3], [5, 4]];
+      const [n, d] = pairs[Math.floor(rand() * pairs.length)];
+      const scale = 42 + rand() * 14;
+      const rot = rand() * Math.PI * 2;
+      const maxT = Math.PI * 2 * d;
+      const steps = 170;
+      let dStr = '';
+      for (let i = 0; i <= steps; i++) {
+        const th = (i / steps) * maxT;
+        const r = scale * Math.cos((n / d) * th);
+        const x = cx + r * Math.cos(th + rot);
+        const y = cy + r * Math.sin(th + rot);
+        dStr += (i === 0 ? 'M' : 'L') + x.toFixed(1) + ',' + y.toFixed(1);
+      }
+      paths.push(`<path d="${dStr}" stroke-width="1.25"/>`);
+    }
+
+    return `<svg class="card-bg-art" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" fill="none" stroke="${color}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths.join('')}</svg>`;
+  }
+
+  function refreshCardLineArt() {
+    if (currentView !== 'table') return;
+    artEpoch = (artEpoch + 1) % 1000000;
+    const cards = document.querySelectorAll('#playerGrid .player-card');
+    cards.forEach(card => {
+      const name = card.dataset.openTx;
+      const existing = card.querySelector('.card-bg-art');
+      if (!name || !existing) return;
+      const theme = getCardTheme(name);
+      existing.classList.add('fading');
+      setTimeout(() => {
+        const tmp = document.createElement('div');
+        tmp.innerHTML = generateMathLineArt(name, theme.ink, state.session.transactions.length);
+        const nextSvg = tmp.firstElementChild;
+        if (nextSvg && existing.parentNode) {
+          nextSvg.classList.add('fading');
+          existing.replaceWith(nextSvg);
+          requestAnimationFrame(() => nextSvg.classList.remove('fading'));
+        }
+      }, 420);
+    });
   }
 
   function getCardTheme(name) {
@@ -770,7 +923,7 @@ import {
       const theme = getCardTheme(name);
       return `
         <div class="player-card" style="background:${theme.bg};border-color:${theme.border};" data-open-tx="${escapeHtml(name)}" data-default-type="buy">
-          ${getCardBgSvg(theme.art, theme.ink)}
+          ${generateMathLineArt(name, theme.ink, p.netChipsIssued + state.session.transactions.length)}
           <div class="player-card-head">
             <div class="avatar" style="background:${getAvatarColor(name)}">${escapeHtml(getAvatarIcon(name))}</div>
             <div class="player-head-text">
@@ -1614,4 +1767,6 @@ import {
   bindEvents();
   renderAll();
   initCloudSync();
+  // Gently morph card line art every 18 seconds with new mathematical parameters
+  setInterval(refreshCardLineArt, 18000);
 })();

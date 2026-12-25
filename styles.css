@@ -494,14 +494,17 @@ button, input, select {
 
 .card-bg-art {
   position: absolute;
-  right: -6px;
-  bottom: -10px;
-  width: 78px;
-  height: 78px;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   pointer-events: none;
-  opacity: 0.14;
+  opacity: 0.3;
   z-index: 0;
-  transform: rotate(-10deg);
+  transition: opacity 0.45s ease;
+}
+
+.card-bg-art.fading {
+  opacity: 0;
 }
 
 .player-card > *:not(.card-bg-art) {
