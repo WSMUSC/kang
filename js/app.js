@@ -102,6 +102,9 @@ import {
       actionBuy: 'ซื้อชิป',
       actionBorrow: 'ยืมชิป',
       actionReturn: 'คืนชิป',
+      actionBuyShort: 'ซื้อ',
+      actionBorrowShort: 'ยืม',
+      actionReturnShort: 'คืน',
       actionCashout: 'แลกเงินคืน',
       hintBuy: 'จ่ายเงินสดเข้ากอง',
       hintBorrow: 'ลงบัญชีไว้ก่อน',
@@ -206,6 +209,9 @@ import {
       actionBuy: 'Buy Chips',
       actionBorrow: 'Borrow',
       actionReturn: 'Return Chips',
+      actionBuyShort: 'Buy',
+      actionBorrowShort: 'Borrow',
+      actionReturnShort: 'Return',
       actionCashout: 'Cash Out',
       hintBuy: 'Pay cash to pot',
       hintBorrow: 'Take on credit',
@@ -705,33 +711,33 @@ import {
 
     grid.innerHTML = ledger.players.map(name => {
       const p = ledger.byPlayer[name];
-      const pills = [];
+      const parts = [];
       if (p.netCashPaid > 0) {
-        pills.push(`<span class="stat-pill buy">${t('statBought')} ${fmt(p.netCashPaid)}</span>`);
+        parts.push(`<span class="tag-buy">${t('statBought')} ${fmt(p.netCashPaid)}</span>`);
       }
       if (p.debt > 0) {
-        pills.push(`<span class="stat-pill borrow">${t('statBorrowed')} ${fmt(p.debt)}</span>`);
+        parts.push(`<span class="tag-borrow">${t('statBorrowed')} ${fmt(p.debt)}</span>`);
       } else if (p.debt < 0) {
-        pills.push(`<span class="stat-pill credit">${t('statCredit')} ${fmt(-p.debt)}</span>`);
+        parts.push(`<span class="tag-credit">${t('statCredit')} ${fmt(-p.debt)}</span>`);
       }
-      if (pills.length === 0) {
-        pills.push(`<span class="stat-pill neutral">${t('statNoActivity')}</span>`);
-      }
+      const subHtml = parts.length > 0 ? parts.join(' · ') : t('statNoActivity');
 
       return `
         <div class="player-card" data-open-tx="${escapeHtml(name)}" data-default-type="buy">
           <div class="player-card-head">
             <div class="avatar" style="background:${getAvatarColor(name)}">${escapeHtml(getAvatarIcon(name))}</div>
-            <div style="min-width:0;">
-              <div class="player-name">${escapeHtml(name)}</div>
-              <div class="player-net-chips">${t('chipsHeld')}: <strong>${fmt(p.netChipsIssued)}</strong></div>
+            <div class="player-head-text">
+              <div class="player-name-row">
+                <div class="player-name">${escapeHtml(name)}</div>
+                <div class="player-chips-val">${fmt(p.netChipsIssued)}</div>
+              </div>
+              <div class="player-sub-line">${subHtml}</div>
             </div>
           </div>
-          <div class="player-stats-row">${pills.join('')}</div>
           <div class="player-quick-actions">
-            <button class="qa-btn buy" type="button" data-open-tx="${escapeHtml(name)}" data-default-type="buy">${t('actionBuy')}</button>
-            <button class="qa-btn borrow" type="button" data-open-tx="${escapeHtml(name)}" data-default-type="borrow">${t('actionBorrow')}</button>
-            <button class="qa-btn return" type="button" data-open-tx="${escapeHtml(name)}" data-default-type="return">${t('actionReturn')}</button>
+            <button class="qa-btn buy" type="button" data-open-tx="${escapeHtml(name)}" data-default-type="buy">${t('actionBuyShort')}</button>
+            <button class="qa-btn borrow" type="button" data-open-tx="${escapeHtml(name)}" data-default-type="borrow">${t('actionBorrowShort')}</button>
+            <button class="qa-btn return" type="button" data-open-tx="${escapeHtml(name)}" data-default-type="return">${t('actionReturnShort')}</button>
           </div>
         </div>
       `;
